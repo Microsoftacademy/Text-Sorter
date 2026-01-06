@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Text Sorter - AI Style</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* --- CSS VARIABLES & RESET --- */
+        :root {
+            --primary: #6366f1; /* Indigo */
+            --primary-hover: #4f46e5;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --radius: 12px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* --- MAIN CONTAINER --- */
+        .app-container {
+            background: var(--card-bg);
+            width: 100%;
+            max-width: 900px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            animation: fadeIn 0.5s ease-in-out;
+        }
+
+        /* --- HEADER --- */
+        header {
+            padding: 20px 30px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        header h1 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        header .badge {
+            background: #e0e7ff;
+            color: var(--primary);
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        /* --- EDITOR AREA --- */
+        .editor-wrapper {
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+            gap: 15px;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 20px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            padding-bottom: 10px;
+        }
+
+        .stats-bar span b { color: var(--text-main); }
+
+        textarea {
+            width: 100%;
+            height: 350px;
+            border: 2px solid var(--border);
+            border-radius: var(--radius);
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+            resize: vertical;
+            transition: all 0.2s ease;
+            color: var(--text-main);
+        }
+
+        textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+        }
+
+        /* --- TOOLBAR (BUTTONS) --- */
+        .toolbar {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 10px;
+            padding: 0 20px 20px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .btn {
+            background: white;
+            border: 1px solid var(--border);
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        /* Hover Effects */
+        .btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .btn:active { transform: translateY(0); }
+
+        /* --- BOTTOM ACTIONS --- */
+        .actions-bar {
+            padding: 20px;
+            background: #f8fafc;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        .btn-primary, .btn-secondary {
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .btn-secondary {
+            background: white;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+        }
+        .btn-secondary:hover { background: #f1f5f9; }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            box-shadow: 0 4px 6px rgba(99, 102, 241, 0.3);
+        }
+        .btn-primary:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 10px rgba(99, 102, 241, 0.4);
+        }
+
+        /* --- NOTIFICATION TOAST --- */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1e293b;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            box-shadow: 0 10px 15px rgba(0,0,0,0.2);
+        }
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        /* --- MOBILE RESPONSIVE --- */
+        @media (max-width: 600px) {
+            .toolbar { grid-template-columns: 1fr 1fr; }
+            .actions-bar { flex-direction: column; }
+            .btn-primary, .btn-secondary { width: 100%; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header>
+            <h1>Text Sorter <span class="badge">PRO</span></h1>
+            <div style="font-size: 1.2rem; cursor: pointer;">✨</div>
+        </header>
+
+        <div class="editor-wrapper">
+            <div class="stats-bar">
+                <span>Lines: <b id="lineCount">0</b></span>
+                <span>Words: <b id="wordCount">0</b></span>
+                <span>Chars: <b id="charCount">0</b></span>
+            </div>
+            <textarea id="textInput" placeholder="Paste your list or text here..."></textarea>
+        </div>
+
+        <div class="toolbar">
+            <button class="btn" onclick="sortText('asc')">⬇️ Sort A-Z</button>
+            <button class="btn" onclick="sortText('desc')">⬆️ Sort Z-A</button>
+            <button class="btn" onclick="sortNum('asc')">🔢 Sort 1-9</button>
+            <button class="btn" onclick="sortNum('desc')">🔢 Sort 9-1</button>
+            <button class="btn" onclick="sortByLength('short')">📐 Shortest First</button>
+            <button class="btn" onclick="sortByLength('long')">📐 Longest First</button>
+            <button class="btn" onclick="shuffleText()">🎲 Randomize</button>
+            <button class="btn" onclick="reverseText()">🔄 Reverse</button>
+            <button class="btn" onclick="removeDuplicates()" style="color: #d946ef; border-color: #f0abfc;">🧹 No Duplicates</button>
+            <button class="btn" onclick="removeEmpty()" style="color: #d946ef; border-color: #f0abfc;">❌ No Empty Lines</button>
+        </div>
+
+        <div class="actions-bar">
+            <button class="btn-secondary" onclick="downloadText()">📥 Download .txt</button>
+            <button class="btn-primary" onclick="copyText()">📋 Copy Result</button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">Action Completed!</div>
+
+    <script>
+        const textarea = document.getElementById('textInput');
+        const lineCount = document.getElementById('lineCount');
+        const wordCount = document.getElementById('wordCount');
+        const charCount = document.getElementById('charCount');
+        const toast = document.getElementById('toast');
+
+        // --- LIVE STATS UPDATE ---
+        textarea.addEventListener('input', updateStats);
+
+        function updateStats() {
+            const text = textarea.value;
+            const lines = text.split(/\r\n|\r|\n/).length;
+            const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+            const chars = text.length;
+
+            lineCount.innerText = text.trim() === '' ? 0 : lines;
+            wordCount.innerText = words;
+            charCount.innerText = chars;
+        }
+
+        // --- HELPER TO GET LINES ---
+        function getLines() {
+            return textarea.value.split(/\r\n|\r|\n/);
+        }
+
+        function setLines(linesArray) {
+            textarea.value = linesArray.join('\n');
+            updateStats();
+            showToast("Sorted/Processed Successfully!");
+        }
+
+        // --- SORTING FUNCTIONS ---
+        function sortText(direction) {
+            let lines = getLines();
+            lines.sort((a, b) => a.localeCompare(b, undefined, {numeric: true, sensitivity: 'base'}));
+            if (direction === 'desc') lines.reverse();
+            setLines(lines);
+        }
+
+        function sortNum(direction) {
+            let lines = getLines();
+            // Try to extract numbers for sorting
+            lines.sort((a, b) => {
+                let numA = parseFloat(a.replace(/[^0-9.-]+/g,"")) || 0;
+                let numB = parseFloat(b.replace(/[^0-9.-]+/g,"")) || 0;
+                return direction === 'asc' ? numA - numB : numB - numA;
+            });
+            setLines(lines);
+        }
+
+        function sortByLength(type) {
+            let lines = getLines();
+            lines.sort((a, b) => type === 'short' ? a.length - b.length : b.length - a.length);
+            setLines(lines);
+        }
+
+        function shuffleText() {
+            let lines = getLines();
+            for (let i = lines.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [lines[i], lines[j]] = [lines[j], lines[i]];
+            }
+            setLines(lines);
+        }
+
+        function reverseText() {
+            let lines = getLines();
+            lines.reverse();
+            setLines(lines);
+        }
+
+        // --- CLEANING FUNCTIONS ---
+        function removeDuplicates() {
+            let lines = getLines();
+            let uniqueLines = [...new Set(lines)];
+            setLines(uniqueLines);
+            showToast("Duplicates Removed!");
+        }
+
+        function removeEmpty() {
+            let lines = getLines();
+            let cleanLines = lines.filter(line => line.trim() !== "");
+            setLines(cleanLines);
+        }
+
+        // --- EXPORT FUNCTIONS ---
+        function copyText() {
+            if (!textarea.value) {
+                showToast("Nothing to copy!", true);
+                return;
+            }
+            textarea.select();
+            textarea.setSelectionRange(0, 99999); // Mobile compatibility
+            navigator.clipboard.writeText(textarea.value).then(() => {
+                showToast("Copied to Clipboard! 📋");
+            });
+        }
+
+        function downloadText() {
+            if (!textarea.value) {
+                showToast("Nothing to download!", true);
+                return;
+            }
+            const blob = new Blob([textarea.value], { type: "text/plain" });
+            const link = document.createElement("a");
+            link.href = URL.createObjectURL(blob);
+            link.download = "sorted-text.txt";
+            link.click();
+            showToast("File Downloaded! 📥");
+        }
+
+        // --- UI UTILS ---
+        function showToast(message, isError = false) {
+            toast.innerText = message;
+            toast.style.background = isError ? "#ef4444" : "#1e293b";
+            toast.classList.add("show");
+            setTimeout(() => {
+                toast.classList.remove("show");
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
